@@ -1,6 +1,7 @@
 const int PIEZO_PIN = 1;
 const int ADC_PIN_SPD = 4;
 const int ADC_PIN_FRQ = 5;
+const int BUTTON_PIN = 6;
 const int RES_PWM = 12;   // resolution of PWM duty cycle, 12 is max value
 
 int pulseWidth = 127;     // 8-bit 0-255 range, 127 is 50% Duty Cycle
@@ -16,6 +17,7 @@ void setup() {
     ledcAttach(PIEZO_PIN, frequency, RES_PWM);
     pinMode(ADC_PIN_SPD, INPUT);
     pinMode(ADC_PIN_FRQ, INPUT);
+    pinMode(BUTTON_PIN, INPUT_PULLUP);
     analogReadResolution(8); // 0-255
   }
 }
@@ -32,6 +34,7 @@ void readSerial() {
 
     switch (inByte) {
       case '1': {
+        if (digitalRead(BUTTON_PIN)) { // if we are not pressing the button
         ledcWriteTone(PIEZO_PIN, frequency);
         ledcWrite(PIEZO_PIN, pulseWidth);
 
@@ -39,6 +42,7 @@ void readSerial() {
         while(millis() - lastTime < noteTime);
 
         ledcWrite(PIEZO_PIN, 0);
+        }
         break;
       }
 
