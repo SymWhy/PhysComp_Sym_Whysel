@@ -34,29 +34,16 @@ uint8_t mapToColor(int input, int input_min, int input_max, int color_min, int c
   return mapped;
 }
 
-// source: https://stackoverflow.com/questions/70966873/algorithm-to-desaturate-rgb-color
-CRGB desaturate(uint8_t r, uint8_t g, uint8_t b, float amt) {
-  int grey = (r + g + b) / 3;
-
-  int dR = grey - r;
-  int dG = grey - g;
-  int dB = grey - b;
-
-  r += dR * (1 - amt);
-  g += dG * (1 - amt);
-  b += dB * (1 - amt);
-
-  return CRGB(r, g, b);
-}
-
 // Vector math!
 // source: https://github.com/mahdi943/soundlocalization/blob/master/main.c
-double coordsFromVectors(int a, int b, int c) {
+double coordsFromVectors(double a, double b, double c) {
   // define polar vectors for each value and corresponding angle in radians
   // (magnitude, angle)
 
-  float angle_b = radians(120);
-  float angle_c = radians(240);
+  // convert degrees to radians
+  // radians() is giving me trouble so im just skipping it
+  double angle_b = 120 * (PI / 180); // 120d
+  double angle_c = 240 * (PI / 180); // 240d
 
   double vector_a[] = { a, 0 };
   double vector_b[] = { b, angle_b };
@@ -72,12 +59,17 @@ double coordsFromVectors(int a, int b, int c) {
   // these become the legs of a triangle
   double result_x = cartes_a[0] + cartes_b[0] + cartes_c[0];
   double result_y = cartes_a[1] + cartes_b[1] + cartes_c[1];
-
+  
   // we dont need the magnitude here!
 
   // mahdi943 uses atan2() in their code because it computes arctangent from a pair of coords
   // source: https://cplusplus.com/reference/cmath/atan2/
-  return atan2(result_y, result_x) * (180 / PI);
+  double result = atan2(result_y, result_x) * (180 / PI);
+
+  // normalize to 0-359
+  if (result < 0) result += 360;
+
+  return result;
 }
 
 int findMaxIndex(float* values, int count) {

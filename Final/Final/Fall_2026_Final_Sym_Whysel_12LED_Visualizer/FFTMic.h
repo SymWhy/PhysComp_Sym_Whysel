@@ -67,6 +67,12 @@ public:
     currentFreq = sfft.binToFrequency(currentBin, sampleRate);
   }
 
+  void normalizeData() {
+    for (int i = 0; i < size; i++) {
+      values[i] = abs(values[i] - range);
+    }
+  }
+
   // requires a full values array to give any meaningful output
   // source: https://www.techtarget.com/whatis/definition/peak-to-peak-pk-pk
   void getPeak() {
@@ -78,14 +84,23 @@ public:
     float signalMax = 0;
 
     for (int i = 0; i < size; i++) {
-      float normalValue = abs(values[i] - range);
-      if (normalValue < signalMin) signalMin = normalValue;
-      if (normalValue > signalMax) signalMax = normalValue;
+      float value = values[i];
+      if (value < signalMin) signalMin = value;
+      if (value > signalMax) signalMax = value;
     }
 
     // convert to peak amplitude
     // P2P is 2x peak amplitude
-    currentPeak = (signalMax - signalMin) / 2;
+    currentPeak = (signalMax - signalMin) * 0.5;
+  }
+
+
+  float getOffset() {
+    float sum = 0;
+    for (int i = 0; i < size; i++) {
+      sum += values[i];
+    }
+    return size > 0 ? sum / size : sum / 0.001;
   }
 
   /// STATIC FUNCTIONS ///
@@ -93,6 +108,10 @@ public:
   // Source: https://www.reddit.com/r/cpp_questions/comments/1bckl04/whats_mean_static_function/
   // So in this case, the static function processes all existing mics at once and stores the results.
   static void getSamples(FFTMic* mics, SymFFT& sfft, int sampleRate, int fftSize, int micCount) {
+
+    for (int i = 0; i < micCount; i++) {
+      mics[i].lastPeak = mics[i].currentPeak;
+    }
 
     // adhere to sample rate
     unsigned long startMicros = micros();
@@ -125,7 +144,7 @@ public:
   }
 
   static float smooth(float next, float last, float weight) {
-  // source: MegunoLink https://www.megunolink.com/articles/coding/3-methods-filter-noisy-arduino-measurements/
-  return ((weight * next) + (1 - weight) * last);
-}
+    // source: MegunoLink https://www.megunolink.com/articles/coding/3-methods-filter-noisy-arduino-measurements/
+    return ((weight * next) + (1 - weight) * last);
+  } 
 };

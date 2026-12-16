@@ -69,7 +69,7 @@ class SymFFT : public KissFFT {
       _mag = getMagnitude();
     }
 
-    // Source: https://github.com/meerzafarnoohani/KISS_FFT/blob/main/src/KISS_FFT_Arduino.h\
+    // Source: https://github.com/meerzafarnoohani/KISS_FFT/blob/main/src/KISS_FFT_Arduino.h
     // Just rewrote the dominantBin() function to only sample between the given floor and ceiling frequencies.
     int getDominantBinWindowed(float floor, float ceiling) {
 
