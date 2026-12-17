@@ -36,35 +36,36 @@ uint8_t mapToColor(int input, int input_min, int input_max, int color_min, int c
 
 // Vector math!
 // source: https://github.com/mahdi943/soundlocalization/blob/master/main.c
-double coordsFromVectors(double a, double b, double c) {
+// except we're using floats since they're easier to process
+float coordsFromVectors(float a, float b, float c) {
   // define polar vectors for each value and corresponding angle in radians
   // (magnitude, angle)
 
   // convert degrees to radians
   // radians() is giving me trouble so im just skipping it
-  double angle_b = 120 * (PI / 180); // 120d
-  double angle_c = 240 * (PI / 180); // 240d
+  float angle_b = 120 * (PI / 180); // 120d
+  float angle_c = 240 * (PI / 180); // 240d
 
-  double vector_a[] = { a, 0 };
-  double vector_b[] = { b, angle_b };
-  double vector_c[] = { c, angle_c };
+  float vector_a[] = { a, 0 };
+  float vector_b[] = { b, angle_b };
+  float vector_c[] = { c, angle_c };
 
   // convert polar vectors to cartesian
   // source: https://www.mathsisfun.com/polar-cartesian-coordinates.html
-  double cartes_a[] = { vector_a[0] * cos(vector_a[1]), vector_a[0] * sin(vector_a[1]) };
-  double cartes_b[] = { vector_b[0] * cos(vector_b[1]), vector_b[0] * sin(vector_b[1]) };
-  double cartes_c[] = { vector_c[0] * cos(vector_c[1]), vector_c[0] * sin(vector_c[1]) };
+  float cartes_a[] = { vector_a[0] * cos(vector_a[1]), vector_a[0] * sin(vector_a[1]) };
+  float cartes_b[] = { vector_b[0] * cos(vector_b[1]), vector_b[0] * sin(vector_b[1]) };
+  float cartes_c[] = { vector_c[0] * cos(vector_c[1]), vector_c[0] * sin(vector_c[1]) };
 
   // add the vectors
   // these become the legs of a triangle
-  double result_x = cartes_a[0] + cartes_b[0] + cartes_c[0];
-  double result_y = cartes_a[1] + cartes_b[1] + cartes_c[1];
+  float result_x = cartes_a[0] + cartes_b[0] + cartes_c[0];
+  float result_y = cartes_a[1] + cartes_b[1] + cartes_c[1];
   
   // we dont need the magnitude here!
 
   // mahdi943 uses atan2() in their code because it computes arctangent from a pair of coords
   // source: https://cplusplus.com/reference/cmath/atan2/
-  double result = atan2(result_y, result_x) * (180 / PI);
+  float result = atan2(result_y, result_x) * (180 / PI);
 
   // normalize to 0-359
   if (result < 0) result += 360;

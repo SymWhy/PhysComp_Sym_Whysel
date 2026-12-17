@@ -17,6 +17,7 @@ public:
 
   // Storage
   float* values;
+  float* normal_values;
 
   // Info
   int currentBin;
@@ -30,11 +31,13 @@ public:
   FFTMic(int pin, char ID, int size, int sampleRate, int range)
     : pin(pin), ID(ID), size(size), sampleRate(sampleRate), range(range) {
     values = new float[size];
+    normal_values = new float[size];
   }
 
   /// DESTRUCTOR ///
   ~FFTMic() {
     delete[] values;
+    delete[] normal_values;
   }
 
   /// CLASS FUNCTIONS ///
@@ -67,9 +70,9 @@ public:
     currentFreq = sfft.binToFrequency(currentBin, sampleRate);
   }
 
-  void normalizeData() {
+  void normalizeValues() {
     for (int i = 0; i < size; i++) {
-      values[i] = abs(values[i] - range);
+      normal_values[i] = abs(values[i] - range);
     }
   }
 
@@ -133,13 +136,14 @@ public:
 
     // convert back to AC and process  
     for (int j = 0; j < micCount; j++) {
-        int midpoint = mics[j].range / 2;
+      int midpoint = mics[j].range / 2;
 
-        for (int i = 0; i < sfft._n; i++) {
+      for (int i = 0; i < sfft._n; i++) {
           // the last value is either the previous value in values[], or 0
-          int lastVal = (i != 0) ? abs((mics[j].values[i - 1]) - midpoint) : 0;
-          mics[j].values[i] = smooth(abs(mics[j].values[i] - midpoint), lastVal, 0.2);
-        }
+        int lastVal = (i != 0) ? abs((mics[j].values[i - 1]) - midpoint) : 0;
+        mics[j].values[i] = smooth(abs(mics[j].values[i] - midpoint), lastVal, 0.2);
+      }
+      mics[j].normalizeValues();
     }        
   }
 
